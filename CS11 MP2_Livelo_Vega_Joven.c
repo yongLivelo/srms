@@ -89,6 +89,7 @@ void displayAllRecords() {
 }
 
 void sortRecords() {
+  // Bubble sort
   for (int i = 0; i < recordCount - 1; i++) {
     for (int j = 0; j < recordCount - 1; j++) {
       if (ascending) {
@@ -110,7 +111,38 @@ void sortRecords() {
   displayAllRecords();
 }
 
-void searchRecord() {}
+void searchRecord() {
+  char searchQuery[100];
+  printf("Enter student ID: ");
+  scanf("%s", searchQuery);
+  bool hasFound = false;
+  while (getchar() != '\n')
+    ;
+  for (int i = 0; i < recordCount; i++) {
+    if (strcmp(studentList[i].studentID, searchQuery) == 0) {
+      hasFound = true;
+      printf("%s ", studentList[i].studentID);
+      printf("%s ", studentList[i].lastName);
+      printf("%s ", studentList[i].firstName);
+      printf("%c ", studentList[i].sex);
+      printf("%d ", studentList[i].age);
+      printf("%s ", studentList[i].course);
+      printf("%f ", studentList[i].GWA);
+      printf("\n");
+    }
+  }
+  if (!hasFound) {
+    printf("No student has been found\n");
+  }
+  printf("Press 1 to search another student, Press any other key to continue");
+  char input = getch();
+  switch (input) {
+  case '1':
+    clear();
+    searchRecord();
+    break;
+  }
+}
 
 void editRecord() {}
 
@@ -120,7 +152,12 @@ void deleteRecord() {}
 
 void summarizeRecords() {}
 
-void saveRecords() {}
+void saveRecords() {
+  // filePtr = fopen("students.csv", "w");
+  // for (int i = 0; i < recordCount; i++) {
+  //   fprintf(filePtr, "%c", studentList[i].studentID);
+  // }
+}
 
 int main() {
   loadRecords();
