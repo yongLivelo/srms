@@ -37,6 +37,11 @@ char getch() {
 
 void loadRecords() {
   filePtr = fopen("students.csv", "r");
+  if (filePtr == NULL) {
+    printf("students.csv not found\n");
+  } else {
+    printf("Students loaded successfully \n");
+  }
   char str[100];
   char *endPtr;
   int x = 0;
@@ -77,7 +82,7 @@ void displayAllRecords() {
     printf("\n");
   }
   printf("Press 1 to sort in %s, Press any other key to "
-         "continue\n",
+         "continue in menu\n",
          ascending ? "ascending" : "descending");
   char input = getch();
   switch (input) {
@@ -111,7 +116,19 @@ void sortRecords() {
   displayAllRecords();
 }
 
-void searchRecord() {
+void printRecordAtIndex(int i) {
+  printf("%s ", studentList[i].studentID);
+  printf("%s ", studentList[i].lastName);
+  printf("%s ", studentList[i].firstName);
+  printf("%c ", studentList[i].sex);
+  printf("%d ", studentList[i].age);
+  printf("%s ", studentList[i].course);
+  printf("%f ", studentList[i].GWA);
+  printf("\n");
+}
+
+int searchRecord(bool isEdit) {
+  int recordIndex = -1;
   char searchQuery[100];
   printf("Enter student ID: ");
   scanf("%s", searchQuery);
@@ -120,31 +137,119 @@ void searchRecord() {
     ;
   for (int i = 0; i < recordCount; i++) {
     if (strcmp(studentList[i].studentID, searchQuery) == 0) {
+      recordIndex = i;
       hasFound = true;
-      printf("%s ", studentList[i].studentID);
-      printf("%s ", studentList[i].lastName);
-      printf("%s ", studentList[i].firstName);
-      printf("%c ", studentList[i].sex);
-      printf("%d ", studentList[i].age);
-      printf("%s ", studentList[i].course);
-      printf("%f ", studentList[i].GWA);
-      printf("\n");
+      printRecordAtIndex(i);
     }
   }
   if (!hasFound) {
     printf("No student has been found\n");
   }
-  printf("Press 1 to search another student, Press any other key to continue");
-  char input = getch();
-  switch (input) {
-  case '1':
-    clear();
-    searchRecord();
-    break;
+  if (!isEdit || !hasFound) {
+    printf("Press 1 to search another student, Press any other key to continue "
+           "to menu");
+    char input = getch();
+    switch (input) {
+    case '1':
+      clear();
+      if (isEdit) {
+        return searchRecord(true);
+      } else {
+        return searchRecord(false);
+      }
+      break;
+    }
   }
+
+  return recordIndex;
 }
 
-void editRecord() {}
+void formChangeRecordString(char *toChange, char *label) {
+  char change[100];
+  printf("Enter new %s: ", label);
+  scanf("%s", change);
+  strcpy(toChange, change);
+}
+
+void editRecord() {
+  int recordIndex = searchRecord(true);
+  if (recordIndex == -1) {
+    return;
+  }
+  bool running = true;
+  while (running) {
+    clear();
+    printRecordAtIndex(recordIndex);
+    printf(
+        "What are you going to "
+        "edit\n(1) Lastname\n(2) Firstname\n(3) Sex\n(4) Age\n(5) Course\n(6) "
+        "GWA\n(7) Edit another record\n(8) Menu\n");
+    char input = getch();
+    clear();
+    printRecordAtIndex(recordIndex);
+    switch (input) {
+    case '1':
+      formChangeRecordString(studentList[recordIndex].lastName, "lastName");
+      break;
+    case '2':
+      formChangeRecordString(studentList[recordIndex].firstName, "firstName");
+      break;
+    case '3':
+      printf("Enter new sex (F/M): ");
+      char formSex;
+      if ((scanf("%c", &formSex) == 1) && (formSex == 'F' || formSex == 'M')) {
+        studentList[recordIndex].sex = formSex;
+      } else {
+        while (getchar() != '\n')
+          ;
+        clear();
+        printf("Wrong input, try again");
+        input = getch();
+      }
+      break;
+    case '4':
+      printf("Enter new age: ");
+      int formAge;
+      if (scanf("%d", &formAge) == 1) {
+        studentList[recordIndex].age = formAge;
+      } else {
+        while (getchar() != '\n')
+          ;
+        clear();
+        printf("Wrong input, try again");
+        input = getch();
+      }
+      break;
+    case '5':
+      printf("Enter new course: ");
+      formChangeRecordString(studentList[recordIndex].course, "course");
+      break;
+    case '6':
+      printf("Enter new GWA: ");
+      float formGWA;
+      if (scanf("%f", &formGWA) == 1) {
+        studentList[recordIndex].GWA = formGWA;
+      } else {
+        while (getchar() != '\n')
+          ;
+        clear();
+        printf("Wrong input, try again");
+        input = getch();
+      }
+      break;
+    case '7':
+      running = false;
+      editRecord();
+      break;
+    case '8':
+      running = false;
+      break;
+    default:
+      printf("Wrong input, try again\n");
+      break;
+    }
+  }
+}
 
 void addStudent() {}
 
@@ -153,15 +258,36 @@ void deleteRecord() {}
 void summarizeRecords() {}
 
 void saveRecords() {
-  // filePtr = fopen("students.csv", "w");
-  // for (int i = 0; i < recordCount; i++) {
-  //   fprintf(filePtr, "%c", studentList[i].studentID);
-  // }
+  clear();
+  filePtr = fopen("students.csv", "w");
+  if (filePtr == NULL) {
+    printf("students.csv not found\n");
+  } else {
+    printf("Saved changes\n");
+  }
+  for (int i = 0; i < recordCount; i++) {
+    fprintf(filePtr, "%s,", studentList[i].studentID);
+    fprintf(filePtr, "%s,", studentList[i].lastName);
+    fprintf(filePtr, "%s,", studentList[i].firstName);
+    fprintf(filePtr, "%c,", studentList[i].sex);
+    fprintf(filePtr, "%d,", studentList[i].age);
+    fprintf(filePtr, "%s,", studentList[i].course);
+    fprintf(filePtr, "%f\n", studentList[i].GWA);
+  }
+  fclose(filePtr);
+  printf("Press 1 to try to save again, Press any other key to continue "
+         "to menu");
+  char input = getch();
+  switch (input) {
+  case '1':
+    saveRecords();
+    break;
+  }
 }
 
 int main() {
-  loadRecords();
   clear();
+  loadRecords();
   bool running = true;
   while (running) {
     printf("Welcome to the Studet Records Management System\n(1) Display all "
@@ -176,7 +302,7 @@ int main() {
       displayAllRecords();
       break;
     case '2':
-      searchRecord();
+      searchRecord(false);
       break;
     case '3':
       editRecord();
