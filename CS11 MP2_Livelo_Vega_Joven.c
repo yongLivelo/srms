@@ -95,19 +95,20 @@ void displayAllRecords() {
 
 void sortRecords() {
   // Bubble sort
+  Student *displayStudentList = studentList;
   for (int i = 0; i < recordCount - 1; i++) {
     for (int j = 0; j < recordCount - 1; j++) {
       if (ascending) {
-        if (studentList[j + 1].GWA < studentList[j].GWA) {
-          Student temp = studentList[j + 1];
-          studentList[j + 1] = studentList[j];
-          studentList[j] = temp;
+        if (displayStudentList[j + 1].GWA < displayStudentList[j].GWA) {
+          Student temp = displayStudentList[j + 1];
+          displayStudentList[j + 1] = displayStudentList[j];
+          displayStudentList[j] = temp;
         }
       } else {
-        if (studentList[j + 1].GWA > studentList[j].GWA) {
-          Student temp = studentList[j + 1];
-          studentList[j + 1] = studentList[j];
-          studentList[j] = temp;
+        if (displayStudentList[j + 1].GWA > displayStudentList[j].GWA) {
+          Student temp = displayStudentList[j + 1];
+          displayStudentList[j + 1] = displayStudentList[j];
+          displayStudentList[j] = temp;
         }
       }
     }
@@ -171,6 +172,8 @@ void formChangeRecordString(char *toChange, char *label) {
   strcpy(toChange, change);
 }
 
+void saveRecords();
+
 void editRecord() {
   int recordIndex = searchRecord(true);
   if (recordIndex == -1) {
@@ -180,15 +183,14 @@ void editRecord() {
   while (running) {
     clear();
     printRecordAtIndex(recordIndex);
-    printf(
-        "What are you going to "
-        "edit\n(1) Lastname\n(2) Firstname\n(3) Sex\n(4) Age\n(5) Course\n(6) "
-        "GWA\n(7) Edit another record\n(8) Menu\n");
+    printf("What are you going to "
+           "edit\n(1) Student ID\n(2) Lastname\n(3) Firstname\n(4) Sex\n(5) "
+           "Age\n(6) Course\n(7) "
+           "GWA\n(8) Save changes\n(9) Edit another record\n(0) Menu\n");
     char input = getch();
     clear();
     printRecordAtIndex(recordIndex);
     switch (input) {
-
     case '1':
       formChangeRecordString(studentList[recordIndex].studentID, "lastName");
       break;
@@ -242,10 +244,13 @@ void editRecord() {
       }
       break;
     case '8':
+      saveRecords();
+      break;
+    case '9':
       running = false;
       editRecord();
       break;
-    case '9':
+    case '0':
       running = false;
       break;
     default:
@@ -255,15 +260,25 @@ void editRecord() {
   }
 }
 
-void addStudent() {
+void addStudent() { saveRecords(); }
 
-  // recordCount++;
-  // studentList = realloc(studentList, recordCount)
+void deleteRecord() { saveRecords(); }
+
+void summarizeRecords() {
+  int totalStudents, numMales, numFemales, meanAge, medianAge, modeAge,
+      numSummaCum, numMagnaCum, numCum;
+  Student valedictorian;
+  printf(
+      "---------------------\n  Statistical Overview of Student "
+      "Records\n\nTotal Number of Students: %d\nNumber of Males: %d\nNumber of "
+      "Females: %d\n\nAge Statistics (in Years)\nMean Age: %d\nMedian Age: "
+      "%d\nMode Age:  %d\nTop Academic Honor\nValedictorian:\%s\nGWA: "
+      "%f\n\nLatin Honors Count\nSumma cum laude: %d\nMagna cum laude: %d\nCum "
+      "laude: %d\n---------------------",
+      totalStudents, numMales, numFemales, meanAge, medianAge, modeAge,
+      strcat(valedictorian.firstName, valedictorian.lastName),
+      valedictorian.GWA, numSummaCum, numMagnaCum, numCum);
 }
-
-void deleteRecord() {}
-
-void summarizeRecords() {}
 
 void saveRecords() {
   clear();
@@ -302,7 +317,7 @@ int main() {
            "records\n(2) Search "
            "record\n(3) Edit"
            " record\n(4) Add student\n(5) Delete record\n(6) Summarize "
-           "records\n(7) Save records\n(8) Exit\n");
+           "records\n(8) Exit\n");
     char input = getch();
     clear();
     switch (input) {
@@ -325,9 +340,6 @@ int main() {
       summarizeRecords();
       break;
     case '7':
-      saveRecords();
-      break;
-    case '9':
       running = false;
       break;
     default:
