@@ -3,6 +3,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <termios.h>
+#define clear() printf("\033[H\033[J")
 typedef struct {
   char studentID[10];
   char lastName[50];
@@ -17,6 +19,20 @@ int capacity = 0;
 Student *studentList;
 int recordCount = 0;
 FILE *filePtr;
+
+static struct termios old, current;
+
+char getch() {
+  char ch;
+  tcgetattr(0, &old);
+  current = old;
+  current.c_lflag &= ~ICANON;
+  current.c_lflag &= ~ECHO;
+  tcsetattr(0, TCSANOW, &current);
+  ch = getchar();
+  tcsetattr(0, TCSANOW, &old);
+  return ch;
+}
 
 void loadRecords() {
   filePtr = fopen("students.csv", "r");
@@ -46,6 +62,21 @@ void loadRecords() {
   fclose(filePtr);
 }
 
+void displayAllRecords() {
+  for (int i = 0; i < recordCount; i++) {
+    printf("%s ", studentList[i].studentID);
+    printf("%s ", studentList[i].lastName);
+    printf("%s ", studentList[i].firstName);
+    printf("%c ", studentList[i].sex);
+    printf("%d ", studentList[i].age);
+    printf("%s ", studentList[i].course);
+    printf("%f ", studentList[i].GWA);
+    printf("\n");
+  }
+  printf("Press any key to continue\n");
+  char input = getch();
+}
+
 void sortRecords() {
   for (int i = 0; i < recordCount - 1; i++) {
     for (int j = 0; j < recordCount - 1; j++) {
@@ -58,20 +89,11 @@ void sortRecords() {
   }
 }
 
-void displayAllRecords() {
-  for (int i = 0; i < recordCount; i++) {
-    printf("%s ", studentList[i].studentID);
-    printf("%s ", studentList[i].lastName);
-    printf("%s ", studentList[i].firstName);
-    printf("%c ", studentList[i].sex);
-    printf("%d ", studentList[i].age);
-    printf("%s ", studentList[i].course);
-    printf("%f ", studentList[i].GWA);
-    printf("\n");
-  }
+void searchRecord() {
+  char input[100];
+  printf("Search Record");
+  scanf("%s", input);
 }
-
-void searchRecord() {}
 
 void editRecord() {}
 
@@ -85,45 +107,47 @@ void saveRecords() {}
 
 int main() {
   loadRecords();
+  clear();
   bool running = true;
   while (running) {
-    int input;
     printf("Welcome to the Studet Records Management System\n(1) Display all "
            "records\n(2) Sort records\n(3) Search record\n(4) Edit"
            " record\n(5) Add student\n(6) Delete record\n(7) Summarize "
            "records\n(8) Save records\n(9) Exit\n");
-    scanf("%d", &input);
+    char input = getch();
+    clear();
     switch (input) {
-    case 1:
+    case '1':
       displayAllRecords();
       break;
-    case 2:
+    case '2':
       sortRecords();
       break;
-    case 3:
+    case '3':
       searchRecord();
       break;
-    case 4:
+    case '4':
       editRecord();
       break;
-    case 5:
+    case '5':
       addStudent();
       break;
-    case 6:
+    case '6':
       deleteRecord();
       break;
-    case 7:
+    case '7':
       summarizeRecords();
       break;
-    case 8:
+    case '8':
       saveRecords();
       break;
-    case 9:
+    case '9':
       running = false;
       break;
     default:
       printf("Wrong input");
     }
+    clear();
   }
   free(studentList);
 }
