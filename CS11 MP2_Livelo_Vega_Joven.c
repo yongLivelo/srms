@@ -48,6 +48,9 @@ void loadRecords() {
   while (fgets(str, 100, filePtr) != NULL) {
     recordCount++;
     studentList = realloc(studentList, recordCount * sizeof(Student));
+    if (studentList == NULL) {
+      perror("Memory not allocated");
+    }
     char *token = strtok(str, ",");
     strcpy(studentList[x].studentID, token);
     token = strtok(NULL, ",");
