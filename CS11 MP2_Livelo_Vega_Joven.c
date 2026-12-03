@@ -188,13 +188,17 @@ void editRecord() {
     clear();
     printRecordAtIndex(recordIndex);
     switch (input) {
+
     case '1':
-      formChangeRecordString(studentList[recordIndex].lastName, "lastName");
+      formChangeRecordString(studentList[recordIndex].studentID, "lastName");
       break;
     case '2':
-      formChangeRecordString(studentList[recordIndex].firstName, "firstName");
+      formChangeRecordString(studentList[recordIndex].lastName, "lastName");
       break;
     case '3':
+      formChangeRecordString(studentList[recordIndex].firstName, "firstName");
+      break;
+    case '4':
       printf("Enter new sex (F/M): ");
       char formSex;
       if ((scanf("%c", &formSex) == 1) && (formSex == 'F' || formSex == 'M')) {
@@ -207,7 +211,7 @@ void editRecord() {
         input = getch();
       }
       break;
-    case '4':
+    case '5':
       printf("Enter new age: ");
       int formAge;
       if (scanf("%d", &formAge) == 1) {
@@ -220,11 +224,11 @@ void editRecord() {
         input = getch();
       }
       break;
-    case '5':
+    case '6':
       printf("Enter new course: ");
       formChangeRecordString(studentList[recordIndex].course, "course");
       break;
-    case '6':
+    case '7':
       printf("Enter new GWA: ");
       float formGWA;
       if (scanf("%f", &formGWA) == 1) {
@@ -237,11 +241,11 @@ void editRecord() {
         input = getch();
       }
       break;
-    case '7':
+    case '8':
       running = false;
       editRecord();
       break;
-    case '8':
+    case '9':
       running = false;
       break;
     default:
@@ -251,7 +255,11 @@ void editRecord() {
   }
 }
 
-void addStudent() {}
+void addStudent() {
+
+  // recordCount++;
+  // studentList = realloc(studentList, recordCount)
+}
 
 void deleteRecord() {}
 
