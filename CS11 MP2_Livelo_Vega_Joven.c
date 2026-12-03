@@ -16,6 +16,7 @@ typedef struct {
 } Student;
 
 int capacity = 0;
+bool ascending = true;
 Student *studentList;
 int recordCount = 0;
 FILE *filePtr;
@@ -62,6 +63,8 @@ void loadRecords() {
   fclose(filePtr);
 }
 
+void sortRecords();
+
 void displayAllRecords() {
   for (int i = 0; i < recordCount; i++) {
     printf("%s ", studentList[i].studentID);
@@ -73,27 +76,41 @@ void displayAllRecords() {
     printf("%f ", studentList[i].GWA);
     printf("\n");
   }
-  printf("Press any key to continue\n");
+  printf("Press 1 to sort in %s, Press any other key to "
+         "continue\n",
+         ascending ? "ascending" : "descending");
   char input = getch();
+  switch (input) {
+  case '1':
+    clear();
+    sortRecords();
+    break;
+  }
 }
 
 void sortRecords() {
   for (int i = 0; i < recordCount - 1; i++) {
     for (int j = 0; j < recordCount - 1; j++) {
-      if (studentList[j + 1].GWA < studentList[j].GWA) {
-        Student temp = studentList[j + 1];
-        studentList[j + 1] = studentList[j];
-        studentList[j] = temp;
+      if (ascending) {
+        if (studentList[j + 1].GWA < studentList[j].GWA) {
+          Student temp = studentList[j + 1];
+          studentList[j + 1] = studentList[j];
+          studentList[j] = temp;
+        }
+      } else {
+        if (studentList[j + 1].GWA > studentList[j].GWA) {
+          Student temp = studentList[j + 1];
+          studentList[j + 1] = studentList[j];
+          studentList[j] = temp;
+        }
       }
     }
   }
+  ascending = !ascending;
+  displayAllRecords();
 }
 
-void searchRecord() {
-  char input[100];
-  printf("Search Record");
-  scanf("%s", input);
-}
+void searchRecord() {}
 
 void editRecord() {}
 
@@ -111,9 +128,10 @@ int main() {
   bool running = true;
   while (running) {
     printf("Welcome to the Studet Records Management System\n(1) Display all "
-           "records\n(2) Sort records\n(3) Search record\n(4) Edit"
-           " record\n(5) Add student\n(6) Delete record\n(7) Summarize "
-           "records\n(8) Save records\n(9) Exit\n");
+           "records\n(2) Search "
+           "record\n(3) Edit"
+           " record\n(4) Add student\n(5) Delete record\n(6) Summarize "
+           "records\n(7) Save records\n(8) Exit\n");
     char input = getch();
     clear();
     switch (input) {
@@ -121,24 +139,21 @@ int main() {
       displayAllRecords();
       break;
     case '2':
-      sortRecords();
-      break;
-    case '3':
       searchRecord();
       break;
-    case '4':
+    case '3':
       editRecord();
       break;
-    case '5':
+    case '4':
       addStudent();
       break;
-    case '6':
+    case '5':
       deleteRecord();
       break;
-    case '7':
+    case '6':
       summarizeRecords();
       break;
-    case '8':
+    case '7':
       saveRecords();
       break;
     case '9':
