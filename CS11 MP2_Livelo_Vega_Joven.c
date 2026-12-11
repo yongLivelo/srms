@@ -5,6 +5,7 @@
 #include <string.h>
 #include <termios.h>
 #define clear() printf("\033[H\033[J")
+
 typedef struct {
   char studentID[10];
   char lastName[50];
@@ -16,10 +17,10 @@ typedef struct {
 } Student;
 
 int capacity = 0;
-bool ascending = true;
-Student *studentList;
 int recordCount = 0;
+Student *studentList;
 FILE *filePtr;
+bool ascending = true;
 
 static struct termios old, current;
 
@@ -38,14 +39,14 @@ char getch() {
 void loadRecords() {
   filePtr = fopen("students.csv", "r");
   if (filePtr == NULL) {
-    printf("students.csv not found\n");
+    printf("'students.csv' not found \n");
   } else {
     printf("Students loaded successfully \n");
   }
-  char str[100];
+  char str[455];
   char *endPtr;
   int x = 0;
-  while (fgets(str, 100, filePtr) != NULL) {
+  while (fgets(str, 455, filePtr) != NULL) {
     recordCount++;
     studentList = realloc(studentList, recordCount * sizeof(Student));
     if (studentList == NULL) {
@@ -84,7 +85,7 @@ void displayAllRecords() {
     printf("%f ", studentList[i].GWA);
     printf("\n");
   }
-  printf("Press 1 to sort in %s, Press any other key to "
+  printf("Press 1 to sort in %s, press any other key to "
          "continue in menu\n",
          ascending ? "ascending" : "descending");
   char input = getch();
@@ -92,32 +93,31 @@ void displayAllRecords() {
   case '1':
     clear();
     sortRecords();
+    ascending = !ascending;
+    displayAllRecords();
     break;
   }
 }
 
 void sortRecords() {
   // Bubble sort
-  Student *displayStudentList = studentList;
   for (int i = 0; i < recordCount - 1; i++) {
     for (int j = 0; j < recordCount - 1; j++) {
       if (ascending) {
-        if (displayStudentList[j + 1].GWA < displayStudentList[j].GWA) {
-          Student temp = displayStudentList[j + 1];
-          displayStudentList[j + 1] = displayStudentList[j];
-          displayStudentList[j] = temp;
+        if (studentList[j + 1].GWA < studentList[j].GWA) {
+          Student temp = studentList[j + 1];
+          studentList[j + 1] = studentList[j];
+          studentList[j] = temp;
         }
       } else {
-        if (displayStudentList[j + 1].GWA > displayStudentList[j].GWA) {
-          Student temp = displayStudentList[j + 1];
-          displayStudentList[j + 1] = displayStudentList[j];
-          displayStudentList[j] = temp;
+        if (studentList[j + 1].GWA > studentList[j].GWA) {
+          Student temp = studentList[j + 1];
+          studentList[j + 1] = studentList[j];
+          studentList[j] = temp;
         }
       }
     }
   }
-  ascending = !ascending;
-  displayAllRecords();
 }
 
 void printRecordAtIndex(int i) {
@@ -150,7 +150,7 @@ int searchRecord(bool isEdit) {
     printf("No student has been found\n");
   }
   if (!isEdit || !hasFound) {
-    printf("Press 1 to search another student, Press any other key to continue "
+    printf("Press 1 to search another student, press any other key to continue "
            "to menu");
     char input = getch();
     switch (input) {
@@ -195,7 +195,18 @@ void editRecord() {
     printRecordAtIndex(recordIndex);
     switch (input) {
     case '1':
-      formChangeRecordString(studentList[recordIndex].studentID, "lastName");
+      printf("Enter new %s: ", "Student ID");
+      char change[100];
+      scanf("%s", change);
+      for (int i = 0; i < recordIndex; i++) {
+        if (strcmp(change, studentList[i].studentID) == 0) {
+          clear();
+          printf("Student ID must be unique, press any other key to continue");
+          input = getch();
+          break;
+        }
+      }
+      strcpy(studentList[recordIndex].studentID, change);
       break;
     case '2':
       formChangeRecordString(studentList[recordIndex].lastName, "lastName");
@@ -209,25 +220,25 @@ void editRecord() {
       if ((scanf("%c", &formSex) == 1) && (formSex == 'F' || formSex == 'M')) {
         studentList[recordIndex].sex = formSex;
       } else {
-        while (getchar() != '\n')
-          ;
         clear();
-        printf("Wrong input, try again");
+        printf("Wrong input, press any other key to continue");
         input = getch();
       }
+      while (getchar() != '\n')
+        ;
       break;
     case '5':
       printf("Enter new age: ");
       int formAge;
-      if (scanf("%d", &formAge) == 1) {
+      if (scanf("%d", &formAge) == 1 && (formAge > 0)) {
         studentList[recordIndex].age = formAge;
       } else {
-        while (getchar() != '\n')
-          ;
         clear();
-        printf("Wrong input, try again");
+        printf("Wrong input, press any other key to continue");
         input = getch();
       }
+      while (getchar() != '\n')
+        ;
       break;
     case '6':
       printf("Enter new course: ");
@@ -236,15 +247,15 @@ void editRecord() {
     case '7':
       printf("Enter new GWA: ");
       float formGWA;
-      if (scanf("%f", &formGWA) == 1) {
+      if (scanf("%f", &formGWA) == 1 && (formGWA >= 1) && (formGWA <= 5)) {
         studentList[recordIndex].GWA = formGWA;
       } else {
-        while (getchar() != '\n')
-          ;
         clear();
-        printf("Wrong input, try again");
+        printf("Wrong input, press any other key to continue");
         input = getch();
       }
+      while (getchar() != '\n')
+        ;
       break;
     case '8':
       saveRecords();
@@ -257,7 +268,8 @@ void editRecord() {
       running = false;
       break;
     default:
-      printf("Wrong input, try again\n");
+      printf("Wrong input, press any other key to continue");
+      input = getch();
       break;
     }
   }
@@ -268,26 +280,57 @@ void addStudent() { saveRecords(); }
 void deleteRecord() { saveRecords(); }
 
 void summarizeRecords() {
-  int totalStudents, numMales, numFemales, meanAge, medianAge, modeAge,
-      numSummaCum, numMagnaCum, numCum;
-  Student valedictorian;
-  printf(
-      "---------------------\n  Statistical Overview of Student "
-      "Records\n\nTotal Number of Students: %d\nNumber of Males: %d\nNumber of "
-      "Females: %d\n\nAge Statistics (in Years)\nMean Age: %d\nMedian Age: "
-      "%d\nMode Age:  %d\nTop Academic Honor\nValedictorian:\%s\nGWA: "
-      "%f\n\nLatin Honors Count\nSumma cum laude: %d\nMagna cum laude: %d\nCum "
-      "laude: %d\n---------------------",
-      totalStudents, numMales, numFemales, meanAge, medianAge, modeAge,
-      strcat(valedictorian.firstName, valedictorian.lastName),
-      valedictorian.GWA, numSummaCum, numMagnaCum, numCum);
+  // int totalStudents, numMales, numFemales, numSummaCum, numMagnaCum, numCum;
+  // float meanAge, medianAge, modeAge;
+  // totalStudents = recordCount;
+  // numMales = 0;
+  // int sumAge = 0;
+  // for (int i = 0; i < recordCount; i++) {
+  //   sumAge += studentList[i].age;
+  //   if (studentList[i].sex == 'M') {
+  //     numMales++;
+  //   }
+  // }
+  // numFemales = recordCount - numMales;
+  // meanAge = (float)sumAge / recordCount;
+  // int centerPointer = recordCount / 2;
+  // Student *studentListByAge;
+  // memcpy(studentListByAge, studentList, recordCount * sizeof(Student));
+  // for (int i = 0; i < recordCount - 1; i++) {
+  //   for (int j = 0; j < recordCount - 1; j++) {
+  //     if (studentListByAge[j + 1].age < studentListByAge[j].age) {
+  //       Student temp = studentListByAge[j + 1];
+  //       studentListByAge[j + 1] = studentListByAge[j];
+  //       studentListByAge[j] = temp;
+  //     }
+  //   }
+  // }
+  // if (recordCount % 2 == 0) {
+  //   medianAge = (float)(studentListByAge[centerPointer].age +
+  //                       studentListByAge[centerPointer + 1].age) /
+  //               2;
+  // } else {
+  //   medianAge = studentListByAge[centerPointer + 1].age;
+  // }
+  // Student valedictorian;
+  // printf(
+  //     "---------------------\n  Statistical Overview of Student "
+  //     "Records\n\nTotal Number of Students: %d\nNumber of Males: %d\nNumber
+  //     of " "Females: %d\n\nAge Statistics (in Years)\nMean Age: %f\nMedian
+  //     Age: "
+  //     "%f\nMode Age:  %f\nTop Academic Honor\nValedictorian:\%s\nGWA: "
+  //     "%f\n\nLatin Honors Count\nSumma cum laude: %d\nMagna cum laude:
+  //     %d\nCum " "laude: %d\n---------------------", totalStudents, numMales,
+  //     numFemales, meanAge, medianAge, modeAge,
+  //     strcat(valedictorian.firstName, valedictorian.lastName),
+  //     valedictorian.GWA, numSummaCum, numMagnaCum, numCum);
 }
 
 void saveRecords() {
   clear();
   filePtr = fopen("students.csv", "w");
   if (filePtr == NULL) {
-    printf("students.csv not found\n");
+    printf("'students.csv' not found\n");
   } else {
     printf("Saved changes\n");
   }
