@@ -44,7 +44,7 @@ char getch() {
 void loadRecords() {
   filePtr = fopen("students.csv", "r");
   if (filePtr == NULL) {
-    printf("'students.csv' not found \n");
+    perror("'students.csv' not found \n");
   }
 
   while (!feof(filePtr)) {
@@ -353,13 +353,14 @@ void addStudent() {
       running = false;
     }
   } while (running);
+  recordCount++;
   studentList = realloc(studentList, recordCount * sizeof(Student));
   if (studentList == NULL) {
     perror("Memory not allocated");
   }
-  recordCount++;
   studentList[recordCount - 1] = newStudent;
-  printf("Student added successfully\n");
+  printf("Student added successfully, press any key to continue\n");
+  getch();
 }
 
 void deleteRecord() {
@@ -379,7 +380,8 @@ void deleteRecord() {
   if (studentList == NULL) {
     perror("Memory not allocated");
   }
-  printf("Student  %s has been deleted", studentID);
+  printf("Student  %s has been deleted, press any key to continue", studentID);
+  getch();
 }
 
 void summarizeRecords() {}
