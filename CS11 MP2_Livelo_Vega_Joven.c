@@ -386,7 +386,7 @@ void deleteRecord() {
   if (studentList == NULL) {
     perror("Memory not allocated");
   }
-  printf("Student  %s has been deleted, press any key to continue", studentID);
+  printf("Student %s has been deleted, press any key to continue", studentID);
   getch();
 }
 
