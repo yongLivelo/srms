@@ -240,6 +240,8 @@ int formSex(char *toChange) {
       ;
     *toChange = formSex;
   } else {
+    while (getchar() != '\n')
+      ;
     clear();
     printf("Wrong input, press any other key to continue");
     char input = getch();
@@ -256,6 +258,8 @@ int formAge(int *toChange) {
       ;
     *toChange = formAge;
   } else {
+    while (getchar() != '\n')
+      ;
     clear();
     printf("Wrong input, press any other key to continue");
     getch();
@@ -272,6 +276,8 @@ int formGWA(float *toChange) {
       ;
     *toChange = formGWA;
   } else {
+    while (getchar() != '\n')
+      ;
     clear();
     printf("Wrong input, press any other key to continue");
     getch();
