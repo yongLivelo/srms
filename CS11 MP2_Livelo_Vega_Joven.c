@@ -344,8 +344,6 @@ int formGWA(float *toChange) {
 void editRecord() {
   int recordIndex = searchRecord(true);
   if (recordIndex == -1) {
-    printf("Search failed. Press any key to continue...");
-    getch();
     return;
   }
   bool running = true;
@@ -542,8 +540,6 @@ void addStudent() {
 void deleteRecord() {
   int recordIndex = searchRecord(true);
   if (recordIndex == -1) {
-    printf("Search failed. Press any key to continue...");
-    getch();
     return;
   }
   char studentID[10];
