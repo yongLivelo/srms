@@ -41,7 +41,7 @@ int saveChanges() {
     return 1;
   }
   for (int i = 0; i < recordCount; i++) {
-    fprintf(filePtr, "%s, %s, %s, %c, %d, %s, %f", studentList[i].studentID,
+    fprintf(filePtr, "%s, %s, %s, %c, %d, %s, %f\n", studentList[i].studentID,
             studentList[i].lastName, studentList[i].firstName,
             studentList[i].sex, studentList[i].age, studentList[i].course,
             studentList[i].GWA);
@@ -73,10 +73,10 @@ void loadRecords() {
   if (filePtr == NULL) {
     printf("'students.csv' not found \n");
   }
-  char str[50];
+  char str[256];
   char *endPtr;
   int x = 0;
-  while (fgets(str, 50, filePtr) != NULL) {
+  while (fgets(str, sizeof(str), filePtr) != NULL) {
     char *token = strtok(str, ",");
     strcpy(studentList[x].studentID, token);
     token = strtok(NULL, ",");
@@ -90,7 +90,7 @@ void loadRecords() {
     token = strtok(NULL, ",");
     strcpy(studentList[x].course, token);
     token = strtok(NULL, "\n");
-    studentList[x].GWA = (float)strtol(token, &endPtr, 10);
+    studentList[x].GWA = (float)strtof(token, &endPtr);
     token = NULL;
     x++;
   }
@@ -397,7 +397,7 @@ void importStudentsFromFile() {
   }
   char str[50];
   char *endPtr;
-  int x = recordCount - 1;
+  int x = recordCount;
   while (fgets(str, 50, filePtr) != NULL) {
     recordCount++;
     studentList = realloc(studentList, recordCount * sizeof(Student));
@@ -429,7 +429,7 @@ void importStudentsFromFile() {
 }
 
 void addStudent() {
-  printf("Add student, choose a method\n(2) Input by encoding manually (one "
+  printf("Add student, choose a method\n(1) Input by encoding manually (one "
          "student at a time)\n(2) Choose by importing 'additionalstudents.csv' "
          "(multiple students)\nPress any key to continue to menu");
   char input = getch();
@@ -449,10 +449,13 @@ void deleteRecord() {
   int recordIndex = searchRecord(true);
   if (recordIndex == -1) {
     printf("Search failed");
+    getch();
+    return;
   }
-  char *studentID = studentList[recordIndex].studentID;
+  char studentID[50];
+  strcpy(studentID, studentList[recordIndex].studentID);
   int ptr = recordIndex;
-  while (ptr < recordCount) {
+  while (ptr < recordCount - 1) {
     studentList[ptr] = studentList[ptr + 1];
     ptr++;
   }
@@ -468,8 +471,8 @@ void deleteRecord() {
 }
 
 void summarizeRecords() {
-  int numStudents, numMaleStudents = 0, numFemaleStudents = 0, cumLaude,
-                   magnaCumLaude, summaCumLaude;
+  int numStudents, numMaleStudents = 0, numFemaleStudents = 0, cumLaude = 0,
+                   magnaCumLaude = 0, summaCumLaude = 0;
   float meanAge, medianAge, modeAge = 0;
   Student valedictorian;
 
@@ -497,7 +500,7 @@ void summarizeRecords() {
   memcpy(studentListCpy, studentList, recordCount * sizeof(Student));
   for (int i = 0; i < recordCount - 1; i++) {
     for (int j = 0; j < recordCount - 1; j++) {
-      if (studentListCpy[j + 1].age < studentList[j].age) {
+      if (studentListCpy[j + 1].age < studentListCpy[j].age) {
         Student temp = studentListCpy[j + 1];
         studentListCpy[j + 1] = studentListCpy[j];
         studentListCpy[j] = temp;
@@ -506,11 +509,12 @@ void summarizeRecords() {
   }
   if (recordCount % 2 == 0) {
     medianAge = (float)(studentListCpy[recordCount / 2].age +
-                        studentListCpy[(recordCount / 2) + 1].age) /
+                        studentListCpy[(recordCount / 2) - 1].age) /
                 2;
   } else {
     medianAge = studentListCpy[(recordCount / 2) + 1].age;
   }
+  int maxCount = 0;
   for (int i = 0; i < recordCount; i++) {
     int cnt = 0;
     for (int j = 0; j < recordCount; j++) {
@@ -518,14 +522,15 @@ void summarizeRecords() {
         cnt++;
     }
 
-    if (cnt > modeAge) {
-      modeAge = cnt;
+    if (cnt > maxCount) {
+      maxCount = cnt;
+      modeAge = studentListCpy[i].age;
     }
   }
 
   for (int i = 0; i < recordCount - 1; i++) {
     for (int j = 0; j < recordCount - 1; j++) {
-      if (studentListCpy[j + 1].GWA < studentList[j].GWA) {
+      if (studentListCpy[j + 1].GWA > studentList[j].GWA) {
         Student temp = studentListCpy[j + 1];
         studentListCpy[j + 1] = studentListCpy[j];
         studentListCpy[j] = temp;
@@ -559,7 +564,10 @@ void summarizeRecords() {
   free(studentListCpy);
 }
 
-void saveRecords() { free(studentList); }
+void saveRecords() {
+  printf("Enter the file that you want to save the updated records");
+  free(studentList);
+}
 
 int main() {
   clear();
@@ -568,9 +576,9 @@ int main() {
   while (running) {
     printf("Welcome to the Student Records Management System\n(1) Display all "
            "records\n(2) Sort Records\n(3) Search "
-           "record\n(3) Edit"
-           " record\n(4) Add student\n(5) Delete record\n(6) Summarize "
-           "records\n(7) Save and exit\n");
+           "record\n(4) Edit"
+           " record\n(5) Add student\n(6) Delete record\n(7) Summarize "
+           "records\n(8) Save and exit\n");
     char input = getch();
     clear();
     switch (input) {
@@ -582,6 +590,7 @@ int main() {
       break;
     case '3':
       searchRecord(false);
+      break;
     case '4':
       editRecord();
       break;
@@ -605,5 +614,4 @@ int main() {
     }
     clear();
   }
-  free(studentList);
 }
