@@ -178,6 +178,7 @@ void sortRecords() {
     sortProperty = LASTNAME;
     break;
   default:
+    free(studentListCpy);
     return;
   }
   if (sortStatus == DESCENDING) {
