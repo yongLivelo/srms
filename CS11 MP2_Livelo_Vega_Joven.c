@@ -16,13 +16,6 @@ typedef struct {
   float GWA;
 } Student;
 
-enum sortProperty {
-  GWA,
-  LASTNAME,
-};
-bool ascendingGWA = false;
-bool ascendingLastName = false;
-
 Student *studentList;
 int recordCount = 0;
 FILE *filePtr;
@@ -39,6 +32,22 @@ char getch() {
   ch = getchar();
   tcsetattr(0, TCSANOW, &old);
   return ch;
+}
+
+int saveChanges() {
+  filePtr = fopen("students.csv", "w");
+  if (filePtr == NULL) {
+    printf("'students.csv' not found\n");
+    return 1;
+  }
+  for (int i = 0; i < recordCount; i++) {
+    fprintf(filePtr, "%s, %s, %s, %c, %d, %s, %f", studentList[i].studentID,
+            studentList[i].lastName, studentList[i].firstName,
+            studentList[i].sex, studentList[i].age, studentList[i].course,
+            studentList[i].GWA);
+  }
+  fclose(filePtr);
+  return 0;
 }
 
 void loadRecords() {
@@ -89,41 +98,34 @@ void loadRecords() {
   fclose(filePtr);
 }
 
-Student *sortRecords(Student *studentList, bool isAscending,
-                     enum sortProperty sortProperty);
+void printStudent(Student student) {
+  printf("%s %s %s %c %d %s %f \n", student.studentID, student.lastName,
+         student.firstName, student.sex, student.age, student.course,
+         student.GWA);
+}
 
-void printRecordAtIndex(int i) {
-  printf("%s %s %s %c %d %s %f \n", studentList[i].studentID,
-         studentList[i].lastName, studentList[i].firstName, studentList[i].sex,
-         studentList[i].age, studentList[i].course, studentList[i].GWA);
+void printAllStudents(Student *list) {
+  for (int i = 0; i < recordCount; i++) {
+    printStudent(list[i]);
+  }
 }
 
 void displayAllRecords() {
-  for (int i = 0; i < recordCount; i++) {
-    printRecordAtIndex(i);
-  }
-  printf("Press 1 to sort by GWA\nPress 2 to sort by "
-         "lastName\nPress any other key to "
-         "continue in menu\n");
-  char input = getch();
-  switch (input) {
-  case '1':
-    clear();
-    studentList = sortRecords(studentList, ascendingGWA, GWA);
-    ascendingGWA = !ascendingGWA;
-    displayAllRecords();
-    break;
-  case '2':
-    clear();
-    studentList = sortRecords(studentList, ascendingLastName, LASTNAME);
-    ascendingLastName = !ascendingLastName;
-    displayAllRecords();
-    break;
-  }
+  printAllStudents(studentList);
+  printf("Press any other key to continue");
+  getch();
 }
 
-Student *sortRecords(Student *studentList, bool isAscending,
-                     enum sortProperty sortProperty) {
+void sortRecords() {
+  enum sortProperty { GWA, LASTNAME };
+  enum sortProperty sortProperty = GWA;
+  enum sortStatus { ASCENDING, DESCENDING };
+  enum sortStatus sortStatus = DESCENDING;
+
+  printf("Press 1 to sort by GWA\nPress 2 to sort by lastName\nPress any "
+         "other key to continue\nSort Status: %s %s)",
+         sortProperty == GWA ? "GWA" : "LASTNAME",
+         sortStatus == ASCENDING ? "ASCENDING" : "DESCENDING");
   // Bubble sort
   Student *studentListCpy = malloc(recordCount * sizeof(Student));
   if (studentListCpy == NULL) {
@@ -133,7 +135,7 @@ Student *sortRecords(Student *studentList, bool isAscending,
   for (int i = 0; i < recordCount - 1; i++) {
     for (int j = 0; j < recordCount - 1; j++) {
       if (sortProperty == GWA) {
-        if (isAscending) {
+        if (sortStatus) {
           if (studentListCpy[j + 1].GWA < studentListCpy[j].GWA) {
             Student temp = studentListCpy[j + 1];
             studentListCpy[j + 1] = studentListCpy[j];
@@ -148,7 +150,7 @@ Student *sortRecords(Student *studentList, bool isAscending,
         }
       }
       if (sortProperty == LASTNAME) {
-        if (isAscending) {
+        if (sortStatus) {
           if (strcmp(studentListCpy[j].lastName,
                      studentListCpy[j + 1].lastName) < 0) {
             Student temp = studentListCpy[j + 1];
@@ -166,13 +168,30 @@ Student *sortRecords(Student *studentList, bool isAscending,
       }
     }
   }
-  return studentListCpy;
+  printAllStudents(studentListCpy);
+  char input = getch();
+  switch (input) {
+  case '1':
+    sortProperty = GWA;
+    break;
+  case '2':
+    sortProperty = LASTNAME;
+    break;
+  default:
+    return;
+  }
+  if (sortStatus == DESCENDING) {
+    sortStatus = ASCENDING;
+  } else {
+    sortStatus = DESCENDING;
+  }
+  sortRecords();
 }
 
 int searchRecord(bool isEdit) {
   int recordIndex = -1;
   bool hasFound = false;
-  char searchQuery[100];
+  char searchQuery[50];
   printf("Enter student ID: ");
   scanf("%s", searchQuery);
   while (getchar() != '\n')
@@ -181,7 +200,7 @@ int searchRecord(bool isEdit) {
     if (strcmp(studentList[i].studentID, searchQuery) == 0) {
       recordIndex = i;
       hasFound = true;
-      printRecordAtIndex(i);
+      printStudent(studentList[i]);
     }
   }
   if (!hasFound) {
@@ -235,16 +254,15 @@ int formStudentID(char *toChange) {
 int formSex(char *toChange) {
   printf("Enter new sex (F/M): ");
   char formSex;
-  if ((scanf("%c", &formSex) == 1) && (formSex == 'F' || formSex == 'M')) {
-    while (getchar() != '\n')
-      ;
+  int formStatus = scanf("%c", &formSex);
+  while (getchar() != '\n')
+    ;
+  if ((formStatus == 1) && (formSex == 'F' || formSex == 'M')) {
     *toChange = formSex;
   } else {
-    while (getchar() != '\n')
-      ;
     clear();
     printf("Wrong input, press any other key to continue");
-    char input = getch();
+    getch();
     return 1;
   }
   return 0;
@@ -253,13 +271,12 @@ int formSex(char *toChange) {
 int formAge(int *toChange) {
   printf("Enter new age: ");
   int formAge;
-  if (scanf("%d", &formAge) == 1 && (formAge > 0)) {
-    while (getchar() != '\n')
-      ;
+  int formStatus = scanf("%d", &formAge);
+  while (getchar() != '\n')
+    ;
+  if (formStatus == 1 && (formAge > 0)) {
     *toChange = formAge;
   } else {
-    while (getchar() != '\n')
-      ;
     clear();
     printf("Wrong input, press any other key to continue");
     getch();
@@ -271,13 +288,12 @@ int formAge(int *toChange) {
 int formGWA(float *toChange) {
   printf("Enter new GWA: ");
   float formGWA;
-  if ((scanf("%f", &formGWA) == 1) && (formGWA <= 5.00) && (formGWA >= 1.00)) {
-    while (getchar() != '\n')
-      ;
+  int formStatus = (scanf("%f", &formGWA));
+  while (getchar() != '\n')
+    ;
+  if ((formStatus == 1) && (formGWA >= 1.00) && (formGWA <= 5.00)) {
     *toChange = formGWA;
   } else {
-    while (getchar() != '\n')
-      ;
     clear();
     printf("Wrong input, press any other key to continue");
     getch();
@@ -290,18 +306,19 @@ void editRecord() {
   int recordIndex = searchRecord(true);
   if (recordIndex == -1) {
     printf("Search failed");
-    editRecord();
+    getch();
+    return;
   }
   bool running = true;
   while (running) {
     clear();
-    printRecordAtIndex(recordIndex);
+    printStudent(studentList[recordIndex]);
     printf("What are you going to edit\n(1) Student ID\n(2) Lastname\n(3) "
            "Firstname\n(4) Sex\n(5) Age\n(6) Course\n(7) GWA\n"
            "(8) Edit another record\n(9) Return to menu");
     char input = getch();
     clear();
-    printRecordAtIndex(recordIndex);
+    printStudent(studentList[recordIndex]);
     switch (input) {
     case '1':
       formStudentID(studentList[recordIndex].studentID);
@@ -335,11 +352,13 @@ void editRecord() {
       getch();
       break;
     }
+    if (saveChanges())
+      return;
+    printf("Student edited successfully, press any key to continue\n");
+    getch();
   }
 }
-
-void addStudent() {
-  printf("Create new student");
+void encodeStudent() {
   bool running = true;
   Student newStudent;
   do {
@@ -353,11 +372,10 @@ void addStudent() {
     if (formAge(&newStudent.age))
       continue;
     formRecordString(newStudent.course, "Course");
-    if (formGWA(&newStudent.GWA)) {
+    if (formGWA(&newStudent.GWA))
       continue;
-    } else {
-      running = false;
-    }
+
+    running = false;
   } while (running);
   recordCount++;
   studentList = realloc(studentList, recordCount * sizeof(Student));
@@ -365,8 +383,65 @@ void addStudent() {
     perror("Memory not allocated");
   }
   studentList[recordCount - 1] = newStudent;
-  printf("Student added successfully, press any key to continue\n");
+  if (saveChanges())
+    return;
+  printf("Student added successfully, press any key to continue to menu\n");
   getch();
+}
+
+void importStudentsFromFile() {
+  filePtr = fopen("additionalstudents.csv", "r");
+  if (filePtr == NULL) {
+    printf("'additionalstudents.csv' not found \n");
+  }
+  char str[50];
+  char *endPtr;
+  int x = recordCount - 1;
+  while (fgets(str, 50, filePtr) != NULL) {
+    recordCount++;
+    studentList = realloc(studentList, recordCount * sizeof(Student));
+    if (studentList == NULL) {
+      perror("Memory not allocated");
+    }
+    char *token = strtok(str, ",");
+    strcpy(studentList[x].studentID, token);
+    token = strtok(NULL, ",");
+    strcpy(studentList[x].lastName, token);
+    token = strtok(NULL, ",");
+    strcpy(studentList[x].firstName, token);
+    token = strtok(NULL, ",");
+    studentList[x].sex = *token;
+    token = strtok(NULL, ",");
+    studentList[x].age = (int)strtol(token, &endPtr, 10);
+    token = strtok(NULL, ",");
+    strcpy(studentList[x].course, token);
+    token = strtok(NULL, "\n");
+    studentList[x].GWA = (float)strtol(token, &endPtr, 10);
+    token = NULL;
+    x++;
+  }
+  fclose(filePtr);
+  if (saveChanges())
+    return;
+  printf("Student added successfully, press any key to continue to menu\n");
+  getch();
+}
+
+void addStudent() {
+  printf("Add student, choose a method\n(2) Input by encoding manually (one "
+         "student at a time)\n(2) Choose by importing 'additionalstudents.csv' "
+         "(multiple students)\nPress any key to continue to menu");
+  char input = getch();
+  switch (input) {
+  case '1':
+    encodeStudent();
+    break;
+  case '2':
+    importStudentsFromFile();
+    break;
+  default:
+    return;
+  }
 }
 
 void deleteRecord() {
@@ -374,45 +449,26 @@ void deleteRecord() {
   if (recordIndex == -1) {
     printf("Search failed");
   }
-
   char *studentID = studentList[recordIndex].studentID;
-  int l = recordIndex;
-  while (l < recordCount) {
-    studentList[l] = studentList[l + 1];
-    l++;
+  int ptr = recordIndex;
+  while (ptr < recordCount) {
+    studentList[ptr] = studentList[ptr + 1];
+    ptr++;
   }
   recordCount--;
   studentList = realloc(studentList, recordCount * sizeof(Student));
   if (studentList == NULL) {
     perror("Memory not allocated");
   }
-  printf("Student %s has been deleted, press any key to continue", studentID);
+  if (saveChanges())
+    return;
+  printf("Student %s has been deleted, press any key to continue\n", studentID);
   getch();
 }
 
 void summarizeRecords() {}
 
-void saveRecords() {
-  filePtr = fopen("students.csv", "w");
-  if (filePtr == NULL) {
-    printf("'students.csv' not found\n");
-  }
-  for (int i = 0; i < recordCount; i++) {
-    fprintf(filePtr, "%s, %s, %s, %c, %d, %s, %f", studentList[i].studentID,
-            studentList[i].lastName, studentList[i].firstName,
-            studentList[i].sex, studentList[i].age, studentList[i].course,
-            studentList[i].GWA);
-  }
-  fclose(filePtr);
-  printf("Press 1 to try to save again, Press any other key to continue "
-         "to menu");
-  char input = getch();
-  switch (input) {
-  case '1':
-    saveRecords();
-    break;
-  }
-}
+void saveRecords() {}
 
 int main() {
   clear();
@@ -420,10 +476,10 @@ int main() {
   bool running = true;
   while (running) {
     printf("Welcome to the Student Records Management System\n(1) Display all "
-           "records\n(2) Search "
+           "records\n(2) Sort Records\n(3) Search "
            "record\n(3) Edit"
            " record\n(4) Add student\n(5) Delete record\n(6) Summarize "
-           "records\n(7) Save records\n(8) Exit\n");
+           "records\n(7) Save and exit\n");
     char input = getch();
     clear();
     switch (input) {
@@ -431,24 +487,24 @@ int main() {
       displayAllRecords();
       break;
     case '2':
-      searchRecord(false);
+      sortRecords();
       break;
     case '3':
+      searchRecord(false);
+    case '4':
       editRecord();
       break;
-    case '4':
+    case '5':
       addStudent();
       break;
-    case '5':
+    case '6':
       deleteRecord();
       break;
-    case '6':
-      // summarizeRecords();
-      break;
     case '7':
-      saveRecords();
+      summarizeRecords();
       break;
     case '8':
+      saveRecords();
       running = false;
       break;
     default:
