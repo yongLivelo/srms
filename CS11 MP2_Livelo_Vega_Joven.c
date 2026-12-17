@@ -470,7 +470,7 @@ void deleteRecord() {
 void summarizeRecords() {
   int numStudents, numMaleStudents = 0, numFemaleStudents = 0, cumLaude,
                    magnaCumLaude, summaCumLaude;
-  float meanAge, medianAge, modeAge;
+  float meanAge, medianAge, modeAge = 0;
   Student valedictorian;
 
   numStudents = recordCount;
@@ -505,11 +505,22 @@ void summarizeRecords() {
     }
   }
   if (recordCount % 2 == 0) {
-    medianAge = (studentListCpy[recordCount / 2].age +
-                 studentListCpy[(recordCount / 2) + 1].age) /
+    medianAge = (float)(studentListCpy[recordCount / 2].age +
+                        studentListCpy[(recordCount / 2) + 1].age) /
                 2;
   } else {
     medianAge = studentListCpy[(recordCount / 2) + 1].age;
+  }
+  for (int i = 0; i < recordCount; i++) {
+    int cnt = 0;
+    for (int j = 0; j < recordCount; j++) {
+      if (studentListCpy[j].age == studentListCpy[i].age)
+        cnt++;
+    }
+
+    if (cnt > modeAge) {
+      modeAge = cnt;
+    }
   }
 
   for (int i = 0; i < recordCount - 1; i++) {
@@ -522,6 +533,16 @@ void summarizeRecords() {
     }
   }
   valedictorian = studentListCpy[recordCount - 1];
+
+  for (int i = 0; i < recordCount; i++) {
+    if (studentListCpy[i].GWA <= 1.2) {
+      summaCumLaude++;
+    } else if (studentListCpy[i].GWA <= 1.45 && studentListCpy[i].GWA > 1.2) {
+      magnaCumLaude++;
+    } else if (studentListCpy[i].GWA <= 1.75 && studentListCpy[i].GWA > 1.45) {
+      cumLaude++;
+    }
+  }
   clear();
   printf(
       "---------------------\nStatistical Overview of Student "
