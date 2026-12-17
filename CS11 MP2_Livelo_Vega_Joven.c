@@ -466,9 +466,78 @@ void deleteRecord() {
   getch();
 }
 
-void summarizeRecords() {}
+void summarizeRecords() {
+  int numStudents, numMaleStudents = 0, numFemaleStudents = 0, cumLaude,
+                   magnaCumLaude, summaCumLaude;
+  float meanAge, medianAge, modeAge;
+  Student valedictorian;
 
-void saveRecords() {}
+  numStudents = recordCount;
+  for (int i = 0; i < recordCount; i++) {
+    switch (studentList[i].sex) {
+    case 'F':
+      numFemaleStudents++;
+      break;
+    case 'M':
+      numMaleStudents++;
+      break;
+    }
+  }
+
+  int ageSum = 0;
+  for (int i = 0; i < recordCount; i++) {
+    ageSum += studentList[i].age;
+  }
+  meanAge = (float)ageSum / recordCount;
+  Student *studentListCpy = malloc(recordCount * sizeof(Student));
+  if (studentListCpy == NULL) {
+    perror("Memory not allocated");
+  }
+  memcpy(studentListCpy, studentList, recordCount * sizeof(Student));
+  for (int i = 0; i < recordCount - 1; i++) {
+    for (int j = 0; j < recordCount - 1; j++) {
+      if (studentListCpy[j + 1].age < studentList[j].age) {
+        Student temp = studentListCpy[j + 1];
+        studentListCpy[j + 1] = studentListCpy[j];
+        studentListCpy[j] = temp;
+      }
+    }
+  }
+  if (recordCount % 2 == 0) {
+    medianAge = (studentListCpy[recordCount / 2].age +
+                 studentListCpy[(recordCount / 2) + 1].age) /
+                2;
+  } else {
+    medianAge = studentListCpy[(recordCount / 2) + 1].age;
+  }
+
+  for (int i = 0; i < recordCount - 1; i++) {
+    for (int j = 0; j < recordCount - 1; j++) {
+      if (studentListCpy[j + 1].GWA < studentList[j].GWA) {
+        Student temp = studentListCpy[j + 1];
+        studentListCpy[j + 1] = studentListCpy[j];
+        studentListCpy[j] = temp;
+      }
+    }
+  }
+  valedictorian = studentListCpy[recordCount - 1];
+  clear();
+  printf(
+      "---------------------\nStatistical Overview of Student "
+      "Records\n\nTotal Number of Students %d\nNumber of Males: %d\nNumber "
+      "of Females: %d\n\nAge Statistics (in Years)\nMean Age: %f\nMedian "
+      "Age: %f\nMode Age: %f\n\nTop Academic Honor\nValedictorian: %s %s\nGWA: "
+      "%f\n\nLatin Honors Count\nSumma cum laude: %d\nMagna cum laude: "
+      "%d\nCum laude: %d\n---------------------\n\nPress any key to continue "
+      "to menu",
+      numStudents, numMaleStudents, numFemaleStudents, meanAge, medianAge,
+      modeAge, valedictorian.firstName, valedictorian.lastName,
+      valedictorian.GWA, summaCumLaude, magnaCumLaude, cumLaude);
+  getch();
+  free(studentListCpy);
+}
+
+void saveRecords() { free(studentList); }
 
 int main() {
   clear();
